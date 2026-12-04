@@ -1,0 +1,1 @@
+import {defineConfig} from "vite";import react from "@vitejs/plugin-react";export default defineConfig({plugins:[react()],server:{port:5173,proxy:{"/customer-api":{target:"http://localhost:8083",changeOrigin:true,rewrite:p=>p.replace(/^\/customer-api/,"")},"/theater-api":{target:"http://localhost:8080",changeOrigin:true,rewrite:p=>p.replace(/^\/theater-api/,"")}}}});
