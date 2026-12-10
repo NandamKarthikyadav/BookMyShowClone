@@ -1,11 +1,21 @@
 package com.alpha.customerservice.exception;
 
+
+import java.lang.reflect.Field;
+import java.util.HashMap;
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.validation.ObjectError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.alpha.customerservice.dto.ResponseStructure;
+
+import jakarta.validation.ConstraintViolationException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -102,4 +112,67 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
     }
+    
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseStructure<HashMap<String, String>> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex) {
+    	
+    	ResponseStructure<HashMap<String, String>> responsestructure = new ResponseStructure<HashMap<String,String>>();
+    	responsestructure.setStatuscode(HttpStatus.BAD_REQUEST.value());
+    	responsestructure.setMessage("DATA VALIDATION FAILED , ERROR COUNT : "+ ex.getErrorCount());
+    	
+    	HashMap<String, String> map = new HashMap<String, String>();
+    	
+    	List<ObjectError> objectErrors = ex.getAllErrors();
+    	
+    	
+    	for(ObjectError objectError : objectErrors) {
+    		
+    		FieldError fieldError = (FieldError) objectError;
+    		
+    		System.out.println(fieldError.getField());
+    		System.out.println(objectError.getDefaultMessage());
+    		map.put(fieldError.getField(), objectError.getDefaultMessage());
+    	}
+    	
+    	  responsestructure.setData(map);
+    	
+		return responsestructure;
+    	
+    	
+    	
+    	
+    }
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ResponseStructure<String>> handleConstraintViolation(
+            ConstraintViolationException ex) {
+
+        ResponseStructure<String> response = new ResponseStructure<>();
+
+        response.setStatuscode(400);
+        response.setMessage("Data Validation Failed");
+        response.setData(ex.getMessage());
+
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 }

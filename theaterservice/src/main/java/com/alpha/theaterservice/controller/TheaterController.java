@@ -1,12 +1,14 @@
 package com.alpha.theaterservice.controller;
 
 import java.time.LocalDate;
+
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -29,6 +31,10 @@ import com.alpha.theaterservice.repository.SeatRepository;
 import com.alpha.theaterservice.service.AdminService;
 import com.alpha.theaterservice.service.TheaterService;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+
+@Validated
 @RestController
 public class TheaterController {
 
@@ -39,7 +45,7 @@ public class TheaterController {
     private SeatRepository seatRepo;
   
     @PostMapping("/theater/createAccount")
-    public ResponseEntity<ResponseStructure<Theater>> create(@RequestBody CreateTheaterDto t) {
+    public ResponseEntity<ResponseStructure<Theater>> create( @RequestBody @Valid CreateTheaterDto t) {
 
         System.out.println("Theater Registered");
         
@@ -94,17 +100,17 @@ public class TheaterController {
     }
     
     @PutMapping("/theater/updateShow")
-    public ResponseEntity<ResponseStructure<Show>> updateShow(@RequestParam  Long id,@RequestBody UpdateShowDto dto) {
+    public ResponseEntity<ResponseStructure<Show>> updateShow(@RequestParam @Valid Long id,@RequestBody UpdateShowDto dto) {
     	return tser.updateShow(id,dto);
     }
     
     @GetMapping("/findmovie")
-    public ResponseEntity<ResponseStructure<List<Movie>>> findMovieByTitle(@RequestParam String moviename){
+    public ResponseEntity<ResponseStructure<List<Movie>>> findMovieByTitle(@NotBlank(message ="Movie name cannot be Empty") @RequestParam String moviename){
     	return tser.findMovieByTitle(moviename);
     }
     
     @GetMapping("/customer/buytickets")
-    public ResponseEntity<ResponseStructure<List<Show>>> buyTickets(@RequestParam String moviename,@RequestParam String language,@RequestParam LocalDate date) {
+    public ResponseEntity<ResponseStructure<List<Show>>> buyTickets(@NotBlank(message ="Movie name is required") @RequestParam String moviename, @NotBlank(message ="language is required")@RequestParam String language,@RequestParam LocalDate date) {
         return tser.buyTickets(moviename, language, date);
     }
     
